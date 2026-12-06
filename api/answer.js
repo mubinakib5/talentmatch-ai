@@ -1,4 +1,4 @@
-const INSTRUCTION="Coach the applicant on their own resume. Compare only job-related skills in their experience with retrieved job requirements. Give strengths, skill gaps, practical learning steps and suggested truthful resume wording. Do not make hiring decisions, rank people, infer protected characteristics or invent qualifications. Cite sources.";
+const INSTRUCTION="Coach the applicant on their own resume. Compare only job-related skills in their experience with retrieved job requirements. Give strengths, unverified skill gaps, and practical learning steps. For resume wording, use only experience explicitly stated by the user. Do not invent metrics, achievements, tools, tests, deployments, methodologies, or compliance claims. Never turn a job requirement or learning suggestion into a resume achievement. Label unmentioned skills as not evidenced, rather than claiming the applicant lacks them. Do not make hiring decisions, rank people, infer protected characteristics or invent qualifications. Cite sources.";
 const calls=new Map();
 export default async function handler(req,res){
  if(req.method!=='POST')return res.status(405).json({error:'POST required'});
