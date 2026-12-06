@@ -1,29 +1,100 @@
 # TalentMatch AI
 
-Compare your own resume with job requirements and get evidence-based guidance for improving it.
+Career coaching built as an interactive AI assistant.
 
-## Live demo
+[Live demo](https://talentmatch-ai-nine.vercel.app) · [Architecture](ARCHITECTURE.md)
 
-https://talentmatch-ai-nine.vercel.app
+## Overview
+
+Review your own experience against job descriptions and identify skill gaps, strengths, and practical next steps.
+
+The application combines a lightweight, responsive chat experience with retrieval-augmented generation (RAG). It is a portfolio prototype designed for sample or de-identified data, not a production service.
 
 ## Features
-- In-browser MiniLM sentence embeddings (384 dimensions)
-- Overlapping document chunks, cosine similarity, top-4 semantic retrieval
-- Groq open-weight GPT-OSS generation with source-number citations
-- Editable fictional sample data and responsive accessible interface
 
-## Run locally
-Requires Node 22+. Run `npm test` for retrieval tests. For development use `npx vercel dev` after adding GROQ_API_KEY to .env.local. The first query downloads the embedding model from Hugging Face; an internet connection is required.
+- Multi-turn chat with locally saved conversation history and deletion
+- Collapsible sidebar, accessible controls, mobile layout and custom SVG branding
+- Editable per-chat text sources and built-in fictional examples
+- In-browser semantic search, source citations and expandable evidence
+- Auto and Fast assistant options; model credentials remain server-side
 
-## Deploy
-Import this repository into Vercel, select Other framework, and configure GROQ_API_KEY as a production Secret. Optionally configure GROQ_MODEL. Never expose credentials to client-side code. See .env.example.
+## Technology
+
+| Layer | Implementation |
+| --- | --- |
+| UI | HTML, CSS, JavaScript (ES modules) |
+| Embeddings | Transformers.js 2.17.2, Xenova/all-MiniLM-L6-v2 (384 dimensions) |
+| Retrieval | Overlapping chunks, normalized vectors, cosine similarity, top four |
+| Generation | Groq Chat Completions API |
+| Deployment | Vercel serverless functions |
+| Storage | Browser localStorage, ephemeral in-memory retrieval index |
+
+## Architecture
+
+```text
+Chat input + local sources
+    -> chunking and MiniLM embeddings
+    -> cosine similarity ranking
+    -> serverless /api/answer
+    -> Groq generation
+    -> answer and source references
+```
+
+The first query downloads the embedding model. The browser sends the selected passages and current query (with up to two previous user messages) to the API. Chat history and user-added sources are saved in the browser, not on a backend database.
+
+## Getting started
+
+Requirements: Node.js 22+, a Groq API key and an internet connection.
+
+```bash
+git clone https://github.com/mubinakib5/talentmatch-ai.git
+cd talentmatch-ai
+cp .env.example .env.local
+npm test
+npx vercel dev
+```
+
+Set `GROQ_API_KEY` in `.env.local` before starting development. Do not commit secrets.
+
+### Environment variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| GROQ_API_KEY | Yes | Server-side Groq credential |
+| GROQ_MODEL | No | Model used by Auto; falls back to openai/gpt-oss-20b |
+
+Fast uses openai/gpt-oss-20b with low reasoning effort and a smaller completion budget. Auto uses the configured model and a larger completion budget.
+
+## Project structure
+
+```text
+index.html          Application shell
+style.css           Responsive interface
+app.js              Chat, history and retrieval orchestration
+dataset.js          Sample sources and application configuration
+engine.js           Chunking and ranking utilities
+api/answer.js       Server-side generation endpoint
+icon.svg            Brand icon and favicon
+illustration.svg    Welcome illustration
+test/               Retrieval unit tests
+```
 
 ## Verification
 
-Four automated retrieval tests cover chunk overlap, cosine similarity, zero vectors and ranking. The deployed sample flow has been manually verified through semantic retrieval and live Groq generation.
+Run `npm test` to verify chunk overlap, cosine similarity, zero vectors and ranking. For manual verification, open the demo, try a sample message, inspect sources, start a new chat, switch conversations, reload and delete a chat.
 
-## Architecture
-Browser -> chunk text -> MiniLM vectors -> cosine retrieval -> serverless API -> Groq -> answer + original evidence. No persistent user data is stored by this prototype. See ARCHITECTURE.md for tradeoffs.
+## Deployment
 
-## Limitations
-Prototype uses an ephemeral in-memory vector index rather than a hosted database. Similarity is not confidence. Model output may be incorrect; verify the evidence. Public API has best-effort per-instance throttling; production requires durable rate limits/auth. Do not submit confidential information.
+Import the repository into Vercel as an Other framework project, configure the environment variables above and deploy from the main branch.
+
+## Privacy and limitations
+
+- Do not submit confidential or personal data. Selected passages and queries are sent to the generation provider.
+- Local browser data persists until chats are deleted or site storage is cleared.
+- Similarity scores are not confidence estimates. Generated answers require human verification.
+- This prototype uses an ephemeral index and best-effort per-instance API rate limiting. Production use requires authentication, durable limits, monitoring and evaluation.
+
+## Author
+
+[Abdullah Al Mubin](https://github.com/mubinakib5)
+
